@@ -1,26 +1,16 @@
 import Rss from "@/app/rss/rss-view";
-import { getPages, PAGE_SIZE } from "@/lib/news";
-import { item } from "@/lib/rssparse";
+import { getStories, PAGE_SIZE, parsePage } from "@/lib/news";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const p = Number((await searchParams).p) || 1;
-  const pages = Array.from({ length: Math.max(1, p) }, (_, i) => i + 1);
+  const p = parsePage((await searchParams).p);
 
   // Render pages 1..p, not just page p. The earlier pages have to be back in
   // the DOM or the document is too short to hold the restored scroll offset.
-  const results = await Promise.all(pages.map((n) => getPages(n)));
+  const { items, hasMore, total } = await getStories(p);
 
-  const seen = new Set<string>();
-  const items = results
-    .flatMap((r) => r.items)
-    .filter((e: item) => !seen.has(e.guid) && seen.add(e.guid));
+  // A ?p= past the last page renders everything there is; don't keep
+  // carrying the oversized number into article links.
+  const page = hasMore ? p : Math.min(p, Math.max(1, Math.ceil(items.length / PAGE_SIZE)));
 
-  return (
-<Rss
-      items={items}
-      page={p}
-      hasMore={results[results.length - 1].hasMore}
-      total={results[0].total}
-    />
-  );
+  return <Rss items={items} page={page} hasMore={hasMore} total={total} />;
 }

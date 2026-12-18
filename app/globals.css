@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* Map the next/font variables from app/layout.tsx onto Tailwind's font theme.
+   `inline` makes the utilities reference the variables directly, since they
+   are set on <html> by next/font rather than on :root by Tailwind. */
+@theme inline {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
