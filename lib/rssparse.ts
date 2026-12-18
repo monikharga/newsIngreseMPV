@@ -28,21 +28,33 @@ export type IngestResult = {
     ingested: number
 }
 
+// New articles stored per run, newest first.
+const INGEST_LIMIT = 15
+
 const parser = new Parser()
 
-// Stores every feed article not already in `news`. The feed holds about three
-// days of articles, so anything skipped here would age out before the next run.
+// Stores the newest feed articles that aren't in `news` yet, up to INGEST_LIMIT.
 export async function ParseRss(): Promise<IngestResult> {
     const res = await axios.get<string>(FEED_URL, { timeout: 15_000, responseType: "text" })
     const feed = await parser.parseString(res.data)
-    const docs = feed.items.flatMap(toNewsDoc)
+    const candidates = feed.items.flatMap(toNewsDoc)
+    const coll = (await getDb()).collection<NewsDoc>("news")
+
+    const known = new Set((await coll.find(
+        { guid: { $in: candidates.map((doc) => doc.guid) } },
+        { projection: { guid: 1, _id: 0 } }
+    ).toArray()).map((doc) => doc.guid))
+    const docs = candidates
+        .filter((doc) => !known.has(doc.guid))
+        .sort((a, b) => b.pubdate.getTime() - a.pubdate.getTime())
+        .slice(0, INGEST_LIMIT)
     if (docs.length === 0) return { fetched: feed.items.length, ingested: 0 }
 
-    // Upsert on guid so a second or concurrent run can't insert a duplicate.
+    // Upsert on guid so a concurrent run can't insert a duplicate between the
+    // check above and this write.
     const ops: AnyBulkWriteOperation<NewsDoc>[] = docs.map((doc) => ({
         updateOne: { filter: { guid: doc.guid }, update: { $setOnInsert: doc }, upsert: true }
     }))
-    const coll = (await getDb()).collection<NewsDoc>("news")
     try {
         const result = await coll.bulkWrite(ops, { ordered: false })
         return { fetched: feed.items.length, ingested: result.upsertedCount }

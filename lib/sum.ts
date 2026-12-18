@@ -8,11 +8,10 @@ import type { item, NewsDoc } from "@/lib/rssparse"
 // picked, so one bad article can't take a batch slot every day.
 export const MAX_SUMMARY_ATTEMPTS = 3
 
-// The feed brings about 30 articles a day; a few more per run works down the backlog.
-const DEFAULT_BATCH_SIZE = 40
-// Calls took 25-35s each in testing, so throughput comes from running several
-// at once; at that latency 5 in flight is still only about 10 requests a minute.
-const DEFAULT_CONCURRENCY = 5
+// Sized for the Gemini free-tier quota (one cron run a day).
+const DEFAULT_BATCH_SIZE = 6
+// Calls took 25-35s each in testing, so 3 at a time finishes 6 in about a minute.
+const DEFAULT_CONCURRENCY = 3
 // Upper bound for one article, including the SDK's retries.
 const ITEM_TIMEOUT_MS = 120_000
 // Don't start another article with less time than this before the deadline.
