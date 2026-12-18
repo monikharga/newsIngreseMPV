@@ -1,7 +1,9 @@
 import Link from "next/link";
 import LoadMore from "@/app/rss/load-more";
 import ScrollMemory from "@/app/rss/scroll-memory";
-import { item } from "@/lib/rssparse";
+import { SiteFooter, SiteHeader } from "@/app/rss/site-chrome";
+import { articleHref } from "@/lib/news";
+import type { item } from "@/lib/rssparse";
 
 export default function RssView({
     items,
@@ -18,48 +20,24 @@ export default function RssView({
         <main className="min-h-screen bg-[#F4F0E6] text-[#241B2F]">
 
             {/* HEADER */}
-            <header className="border-b-2 border-[#241B2F]">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+            <SiteHeader>
+                <div className="hidden items-center gap-8 md:flex">
 
-                    <Link href="/" className="group flex items-center gap-3">
-
-                        <div className="relative flex h-11 w-11 rotate-[-6deg] items-center justify-center bg-[#D7F36A] transition duration-300 group-hover:rotate-6 group-hover:scale-110">
-                            <span className="font-[var(--font-display)] text-2xl font-bold">
-                                M
-                            </span>
-                        </div>
-
-                        <div>
-                            <h1 className="font-[var(--font-display)] text-2xl font-bold tracking-tight">
-                                MiniRead
-                            </h1>
-
-                            <p className="font-[var(--font-body)] text-[9px] font-bold uppercase tracking-[0.28em]">
-                                News without noise
-                            </p>
-                        </div>
-
+                    <Link
+                        href="/"
+                        className="text-sm font-semibold transition hover:text-[#B63872]"
+                    >
+                        Latest
                     </Link>
 
-                    <div className="hidden items-center gap-8 md:flex">
+                    <span className="h-5 w-px bg-[#241B2F]" />
 
-                        <Link
-                            href="/"
-                            className="font-[var(--font-body)] text-sm font-semibold transition hover:text-[#B63872]"
-                        >
-                            Latest
-                        </Link>
-
-                        <span className="h-5 w-px bg-[#241B2F]" />
-
-                        <span className="font-[var(--font-body)] text-sm font-semibold">
-                            {total} stories
-                        </span>
-
-                    </div>
+                    <span className="text-sm font-semibold">
+                        {total} stories
+                    </span>
 
                 </div>
-            </header>
+            </SiteHeader>
 
 
             {/* HERO */}
@@ -69,11 +47,11 @@ export default function RssView({
 
                     <div>
 
-                        <p className="mb-5 font-[var(--font-body)] text-xs font-bold uppercase tracking-[0.3em] text-[#B63872]">
+                        <p className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-[#B63872]">
                             The daily brief
                         </p>
 
-                        <h2 className="max-w-5xl font-[var(--font-display)] text-6xl font-semibold leading-[0.88] tracking-[-0.04em] sm:text-7xl lg:text-8xl">
+                        <h1 className="max-w-5xl font-display text-6xl font-semibold leading-[0.88] tracking-[-0.04em] sm:text-7xl lg:text-8xl">
                             Know more.
                             <br />
 
@@ -82,13 +60,13 @@ export default function RssView({
 
                                 <span className="absolute bottom-1 left-0 -z-0 h-3 w-full rotate-[-2deg] bg-[#D7F36A]" />
                             </span>
-                        </h2>
+                        </h1>
 
                     </div>
 
                     <div className="border-l-2 border-[#241B2F] pl-5">
 
-                        <p className="font-[var(--font-body)] text-sm leading-6">
+                        <p className="text-sm leading-6">
                             The important stories, stripped of clutter and
                             delivered in a format worth actually reading.
                         </p>
@@ -107,11 +85,11 @@ export default function RssView({
 
                     <div className="mb-10 flex items-center justify-between">
 
-                        <h2 className="font-[var(--font-display)] text-3xl font-semibold">
+                        <h2 className="font-display text-3xl font-semibold">
                             Today&apos;s stories
                         </h2>
 
-                        <span className="font-[var(--font-body)] text-xs font-bold uppercase tracking-widest">
+                        <span className="text-xs font-bold uppercase tracking-widest">
                             01 — {total.toString().padStart(2, "0")}
                         </span>
 
@@ -126,7 +104,7 @@ export default function RssView({
 
                             <Link
                                 key={e.guid}
-                                href={`/article/${encodeURIComponent(e.guid)}`}
+                                href={articleHref(e.guid, page)}
                                 className="group"
                             >
 
@@ -150,13 +128,13 @@ export default function RssView({
                                     {/* NUMBER */}
                                     <div className="flex items-start justify-between">
 
-                                        <span className="font-[var(--font-display)] text-5xl font-semibold leading-none text-[#D8D2C5]">
+                                        <span className="font-display text-5xl font-semibold leading-none text-[#D8D2C5]">
                                             {(index + 1)
                                                 .toString()
                                                 .padStart(2, "0")}
                                         </span>
 
-                                        <span className="border border-[#241B2F] px-2 py-1 font-[var(--font-body)] text-[9px] font-bold uppercase tracking-widest">
+                                        <span className="border border-[#241B2F] px-2 py-1 text-[9px] font-bold uppercase tracking-widest">
                                             News
                                         </span>
 
@@ -165,14 +143,14 @@ export default function RssView({
 
                                     {/* TITLE */}
 
-                                    <h3 className="mt-12 font-[var(--font-display)] text-3xl font-semibold leading-[1] tracking-[-0.025em] transition duration-300 group-hover:text-[#B63872]">
+                                    <h3 className="mt-12 font-display text-3xl font-semibold leading-[1] tracking-[-0.025em] transition duration-300 group-hover:text-[#B63872]">
                                         {e.title}
                                     </h3>
 
 
                                     {/* CONTENT */}
 
-                                    <p className="mt-5 line-clamp-4 font-[var(--font-body)] text-sm leading-6 text-[#665D69]">
+                                    <p className="mt-5 line-clamp-4 text-sm leading-6 text-[#665D69]">
                                         {e.content}
                                     </p>
 
@@ -181,7 +159,7 @@ export default function RssView({
 
                                     <div className="mt-auto flex items-end justify-between pt-8">
 
-                                        <time className="font-[var(--font-body)] text-[10px] font-bold uppercase tracking-wider text-[#8A818A]">
+                                        <time className="text-[10px] font-bold uppercase tracking-wider text-[#8A818A]">
                                             {new Date(
                                                 e.pubdate
                                             ).toLocaleDateString(
@@ -208,7 +186,7 @@ export default function RssView({
                         ))}
 
                     </div>
-                        <LoadMore page={page} hasMore={hasMore} />
+                    <LoadMore page={page} hasMore={hasMore} />
 
                     <ScrollMemory />
                 </div>
@@ -217,22 +195,7 @@ export default function RssView({
 
 
             {/* FOOTER */}
-
-            <footer className="border-t-2 border-[#241B2F]">
-
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-8 sm:px-8">
-
-                    <h2 className="font-[var(--font-display)] text-xl font-bold">
-                        MiniRead
-                    </h2>
-
-                    <p className="font-[var(--font-body)] text-xs uppercase tracking-widest">
-                        News without noise.
-                    </p>
-
-                </div>
-
-            </footer>
+            <SiteFooter />
 
         </main>
     );

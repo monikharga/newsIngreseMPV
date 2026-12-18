@@ -23,8 +23,11 @@ export default function ScrollMemory() {
       sessionStorage.setItem(KEY, String(window.scrollY));
     };
 
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    // Capture phase: React's own listener on document runs first in the bubble
+    // phase, and <Link> calls preventDefault() there, so a bubble listener
+    // would always see defaultPrevented and never save.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   // Restore once, then clear the key so a normal visit still starts at the top.
@@ -49,7 +52,13 @@ export default function ScrollMemory() {
       }
     };
 
-    tick();
+    // Start on the next frame, not now: after a client-side navigation the
+    // router scrolls the new page to the top in a layout effect of its own,
+    // which runs after this one and would undo an immediate scrollTo. The
+    // frame still runs before paint, so the top of the page never flashes.
+    // No cleanup: the key is already gone, so under Strict Mode's re-run a
+    // cancelled frame would never be rescheduled.
+    requestAnimationFrame(tick);
   }, []);
 
   return null;
